@@ -1,0 +1,1197 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Polytopes Whose Vertices Split into Three Antipodal Sets Satisfy Hadwiger's (1957) Illumination Conjecture},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\usepackage{array,tikz}
+\usetikzlibrary{shapes.geometric}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\I}{\mathcal I}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\card}{\#}
+
+\title[Illumination with three antipodal sets]{Polytopes Whose Vertices Split into Three Antipodal Sets Satisfy Hadwiger's (1957) Illumination Conjecture}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52A20; Secondary 52C17, 52B11, 05C15}
+\keywords{Hadwiger illumination conjecture, illumination number, convex polytope, antipodal points, graph coloring, volume of unions of translates, parallelotope}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25725073}{December 28, 2026, 18:20 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/JJKJG.TWZJV}{mathpreprints.org/JJKJG.TWZJV}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Hadwiger's illumination conjecture says that the boundary of every convex body in $\mathbb{R}^d$ can be illuminated by at most $2^d$ directions, and that $2^d$ directions are necessary only for parallelotopes. We prove this for every polytope whose vertices split into three antipodal sets, that is, into three classes such that no direction illuminates two vertices of the same class. One direction may illuminate three vertices of different classes. More generally, let $X$ be a finite set of boundary points of a convex body $K$ that has such a division into three classes. We prove that the least number of directions illuminating $X$ is at most the volume of $K+X$ divided by the volume of $K$. This ratio is at most $2^d$, and $2^d$ directions are necessary precisely when $K$ is a parallelotope and $X$ contains all its vertices. For such $X$ the least number of directions is also at most the mass of the least measure that dominates all translates by the points of $X$ of any one probability measure on the interior of $K$. A condition on supporting planes allows a fourth class. Without any division into classes, we prove the volume bound when each supporting linear function needed to test illumination takes at most two values on $X$, and under two weaker conditions on the order of these values, with the equality cases. Finally, the volume ratio is at least three for every set of vertices of a polytope that cannot be illuminated by two directions, if the linear function of each facet takes at most four values on the vertices. The proofs count translates of the points that a list of directions, one for each point of a chosen subset of $X$, leaves unilluminated.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/JJKJG.TWZJV}{mathpreprints.org/JJKJG.TWZJV} and \href{https://github.com/david44hello/paper_hadwiger_three_antipodal_classes/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-28, 18:20 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25725073}{doi:10.5281/zenodo.25725073} (latest \href{https://doi.org/10.5281/zenodo.25725072}{25725072}) \textperiodcentered{} \href{https://github.com/david44hello/paper_hadwiger_three_antipodal_classes/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_hadwiger_three_antipodal_classes/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+Let $K$ be a convex body in $\R^d$, $d\ge1$, that is, a compact convex set
+with nonempty interior $U$. A vector $v$ \emph{illuminates} a boundary
+point $x\in\partial K$ when $x+sv\in U$ for some $s>0$. All sufficiently
+small positive steps then work. We also call such a vector a \emph{light}
+and say that it \emph{serves} $x$. The \emph{illumination number} $\I(K)$
+is the minimum number of lights that together serve the whole boundary.
+
+A \emph{parallelotope} is an invertible affine image of the cube $[0,1]^d$.
+Its illumination number is $2^d$. The illumination conjecture says that
+$\I(K)\le2^d$ for every convex body, and that equality holds only for
+parallelotopes. Hadwiger \cite{H} asked the question in 1957 for coverings by
+translates of the interior, Gohberg and Markus \cite{GM} stated the conjecture for
+coverings by smaller homothetic copies, and Boltyanski \cite{Bo} proved that
+the least number of such copies is $\I(K)$. Levi \cite{L} had settled the
+plane. In dimension three the bound of eight is due to Aiger, Har-Peled and
+\v{Z}u\v{z}i\'c \cite{AHZ}. In every dimension Gorodzha \cite{Go} proves the
+sharp bound $2^d$, with its equality case, for fractional illumination, and Korsky \cite{Ko}
+proves $\I(K)\le Cd\,2^d$ with an absolute constant $C$.
+
+For a finite set $X\subset\partial K$ let $m(X)$ be the minimum number of lights
+that together serve all points of $X$, and set
+\[
+ V(X)=\frac{\vol(K+X)}{\vol K},\qquad K+X=\bigcup_{x\in X}(K+x).
+\]
+Both quantities vanish for the empty set. We call the points of $X$ \emph{targets}
+or \emph{labels}. Since $K+X\subseteq2K$, we always have $V(X)\le2^d$.
+We study when
+\begin{equation}\label{goal}
+ m(X)\le V(X).
+\end{equation}
+A light serving a point with positive coefficient in a convex combination also serves
+the combination if this lies on the boundary, by scaling the step by the coefficient. Hence $\I(K)=m(X)$ if $K$ is a polytope with
+vertex set $X$, and \eqref{goal} for this set $X$ gives $\I(K)\le2^d$. We do not know whether
+\eqref{goal} holds for every finite set of boundary points of every convex body.
+Table~\ref{tab:results} lists hypotheses under which it is known. This paper adds
+two kinds of hypotheses. The first divides $X$ into three classes. The second concerns the values
+on $X$ of the affine functions that support $K$ at the targets.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Finite sets $X\subset\partial K$ with $m(X)\le V(X)$ & Equality and consequences & Source\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Known before}}\\
+no direction illuminates three points of $X$ & conjecture with equality case for such polytopes & \cite[Thm.~1.1]{D}\\
+all $X$, if $K$ is a simplex & & \cite[Prop.~12.1]{D}\\
+all $X$, if $K$ is a product of ellipsoids and symmetric lattice tiles, or an ellipsoidal cone or frustum & & \cite[Thms.~1.1, 1.2]{P}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{This paper}}\\
+$X$ is a union of three antipodal sets & conjecture with equality case for such polytopes & Theorems~\ref{body}, \ref{measure}\\
+$X$ is a union of four such sets, with a condition on supporting slacks & & Theorem~\ref{four}\\
+each slack of a sufficient family of supporting slacks takes at most two values on $X$ & equality exactly for antipodal sets $X$ & Theorem~\ref{binary}\\
+two conditions on the order of these values & equality determined in \eqref{equal} & Theorem~\ref{order}\\
+$X$ consists of vertices of a three-level polytope, and without one antipodal subset its compatibility graph is a disjoint union of cliques & & Corollary~\ref{threelevel}\\
+\bottomrule
+\end{tabular}
+\caption{Hypotheses under which the least number $m(X)$ of directions illuminating $X$
+is known to be at most the volume ratio $V(X)=\vol(K+X)/\vol K$.}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.35,
+ ca/.style={circle,draw=black,fill=blue!65!black,inner sep=0pt,minimum size=6.5pt},
+ cb/.style={rectangle,draw=black,fill=orange!90!black,inner sep=0pt,minimum size=6pt},
+ cc/.style={diamond,draw=black,fill=white,inner sep=0pt,minimum size=8.5pt}]
+\coordinate (vmmz) at (-0.323,0.761);
+\coordinate (vmzm) at (0.527,-0.364);
+\coordinate (vmzp) at (0.527,1.303);
+\coordinate (vmpz) at (1.377,0.178);
+\coordinate (vzmm) at (-0.85,-0.542);
+\coordinate (vzmp) at (-0.85,1.125);
+\coordinate (vzpm) at (0.85,-1.125);
+\coordinate (vzpp) at (0.85,0.542);
+\coordinate (vpmz) at (-1.377,-0.178);
+\coordinate (vpzm) at (-0.527,-1.303);
+\coordinate (vpzp) at (-0.527,0.364);
+\coordinate (vppz) at (0.323,-0.761);
+\fill[black!12] (vppz)--(vpzp)--(vzpp)--cycle;
+\draw[densely dotted,black!50] (vmmz)--(vmzm) (vmmz)--(vmzp) (vmmz)--(vzmm) (vmmz)--(vzmp) (vmzm)--(vmpz) (vmzm)--(vzmm) (vmzm)--(vzpm) (vzmm)--(vpmz) (vzmm)--(vpzm);
+\draw[semithick,black!80] (vmzp)--(vmpz) (vmzp)--(vzmp) (vmzp)--(vzpp) (vmpz)--(vzpm) (vmpz)--(vzpp) (vzmp)--(vpmz) (vzmp)--(vpzp) (vzpm)--(vpzm) (vzpm)--(vppz) (vzpp)--(vpzp) (vzpp)--(vppz) (vpmz)--(vpzm) (vpmz)--(vpzp) (vpzm)--(vppz) (vpzp)--(vppz);
+\node[ca] at (vmmz) {}; \node[ca] at (vmpz) {}; \node[ca] at (vpmz) {}; \node[ca] at (vppz) {};
+\node[cb] at (vmzm) {}; \node[cb] at (vmzp) {}; \node[cb] at (vpzm) {}; \node[cb] at (vpzp) {};
+\node[cc] at (vzmm) {}; \node[cc] at (vzmp) {}; \node[cc] at (vzpm) {}; \node[cc] at (vzpp) {};
+\draw[thin,black!60] (vppz)++(0.05,-0.06)--(0.62,-1.55) node[below,font=\footnotesize,black,inner sep=1.5pt] {$(1,1,0)$};
+\draw[thin,black!60] (vpzp)++(-0.07,0.02)--(-1.75,0.62) node[left,font=\footnotesize,black,inner sep=1.5pt] {$(1,0,1)$};
+\draw[thin,black!60] (vzpp)++(0.06,0.04)--(1.75,1.0) node[right,font=\footnotesize,black,inner sep=1.5pt] {$(0,1,1)$};
+\end{tikzpicture}
+\caption{The twelve vertices of a cuboctahedron in three antipodal sets, shown by circles,
+squares and diamonds. The direction $-(1,1,1)$ illuminates all three vertices of the shaded triangle.}
+\label{fig:cubo}
+\end{figure}
+
+\subsection*{Three antipodal classes}
+Two distinct targets are \emph{compatible} if one light serves both. Otherwise
+they are \emph{antipodal} in $K$, that is, they lie on two opposite parallel supporting
+hyperplanes of $K$ (see Section~\ref{sec:prelim}). The \emph{compatibility graph} of $X$ has the
+targets as its vertices and joins the compatible pairs. A set of pairwise antipodal points is called an \emph{antipodal set}. A proper coloring of this graph
+divides $X$ into antipodal sets, one for each color. We say that the graph is
+three-colorable if three colors suffice. Two targets served by one light then always have different colors.
+
+\begin{theorem}\label{body}
+Let $X$ be a finite set of boundary points of a convex body $K$ in $\R^d$.
+If the compatibility graph of $X$ is three-colorable, then
+$m(X)\le2^d$. Equality holds exactly when $K$ is a parallelotope
+and $X$ contains all its vertices.
+\end{theorem}
+
+By the remark on convex combinations it suffices to color the vertices of $\conv X$.
+For the vertex set of a polytope we obtain the illumination conjecture.
+
+\begin{corollary}\label{cor:polytopes}
+Let $K$ be a $d$-dimensional convex polytope whose vertices can be divided into
+three classes such that no direction illuminates two vertices of the same class.
+Then $\I(K)\le2^d$, with equality precisely when $K$ is a parallelotope.
+\end{corollary}
+
+One direction can serve three targets of different colors. An example is the cuboctahedron
+\[
+ \{x\in\R^3:\ |x_i|\le1\ (i=1,2,3),\ |x_1|+|x_2|+|x_3|\le2\}
+\]
+in Figure~\ref{fig:cubo}. Its twelve vertices are the points with one coordinate zero and
+the other two equal to $\pm1$. Two vertices with the same zero coordinate have opposite signs in another
+coordinate, so they are antipodal, and the position of the zero gives a coloring with three colors.
+The direction $-(1,1,1)$ serves the three vertices $(1,1,0)$, $(1,0,1)$ and $(0,1,1)$.
+The products of the cuboctahedron with cubes have the same two properties in every dimension $d\ge3$.
+The sets $X$ of which no direction serves three points, without an assumption on colors, are treated in \cite{D}.
+
+We prove a stronger statement, in which any probability measure on $U$ replaces
+normalized volume. Let $\mu$ be a Borel probability with $\mu(U)=1$, and let
+$\mu_x$ be its translate by $x$, that is, the law of $t+x$ for $t$ of law $\mu$. For finite $X$ put
+\[
+ V_\mu(X)=\int\max_{x\in X}\rho_x\,d\nu,\qquad \nu=\sum_{x\in X}\mu_x,\qquad \rho_x=\frac{d\mu_x}{d\nu},
+\]
+and $V_\mu(\varnothing)=0$. This is the least mass of a measure that is at least every $\mu_x$ on all Borel
+sets, and any other finite reference measure with respect to which all $\mu_x$ are absolutely continuous gives the same value.
+If $\mu$ is normalized volume on $K$, then $V_\mu(X)=V(X)$.
+
+\begin{theorem}\label{measure}
+If the compatibility graph of $X$ is three-colorable, then
+$V_\mu(X)\ge m(X)$ for every Borel probability $\mu$ with $\mu(U)=1$. For any compatible pair $u,v\in X$ let
+$E$ consist of those $t\in U$ for which each of $t+u,t+v$ lies in
+just one of the open translates $U+x$, $x\in X$. Then
+\[
+ V_\mu(X)\ge m(X)+\mu(E)/2 .
+\]
+\end{theorem}
+
+The gain $\mu(E)/2$ can vanish although $X$ contains a compatible pair. For the four vertices of a square
+and the midpoint of one edge we have $m(X)=V(X)=4$, and the midpoint is compatible with both ends of its edge.
+
+For a fixed list $Q\subseteq X$ and $t\in U$ let $W(t)$ be the
+set of targets served by none of the vectors $t-q$, $q\in Q$. The next statement
+does not need a coloring of all of $X$.
+
+\begin{theorem}\label{list}
+If $W(t)$ induces a bipartite compatibility graph for every $t\in U$,
+then for every Borel probability $\mu$ with $\mu(U)=1$
+\[
+ V_\mu(X)-V_\mu(Q)\ge\int m(W(t))\,d\mu(t)
+                     \ge m(X)-\card Q .
+\]
+\end{theorem}
+
+If $Q$ is one of three color classes, then $V_\mu(Q)=\card Q$, because the translates $U+q$ are disjoint,
+and $W(t)\subseteq X\setminus Q$ has a bipartite graph. This gives the first statement of Theorem~\ref{measure}.
+
+\subsection*{A fourth class}
+A \emph{supporting slack} is a nonconstant affine function $f\ge0$ on $K$ that attains the value zero there.
+We write $L_f$ for its linear part. At each target choose a collection of supporting slacks that vanish at
+this target and have maximum one on $K$. Say that a vector \emph{passes} at a target if the linear parts of all
+slacks chosen there are strictly positive on the vector. We require that
+the targets at which any one vector passes can be served by one light. The collections of all such slacks
+satisfy this by separation, and for a polytope it is enough to take
+the slacks of the facets through the target.
+
+\begin{theorem}\label{four}
+Suppose that $X=Q\sqcup T\sqcup R$, where $T$ is pairwise antipodal and the compatibility graph of $R$ is bipartite.
+For each $a\in T$ and each target $j\in R$ compatible with $a$, consider
+each chosen slack $f$ at $a$ for which $f(q)>f(j)$ at some
+$q\in Q$ compatible with $a$. Suppose that for every finite sequence
+$i_1,\ldots,i_n$ of targets in $R$ compatible with $j$, with repetitions allowed,
+\begin{equation}\label{margin}
+ \sum_{k=1}^n(f(i_k)-f(j))<1
+ \quad\Longrightarrow\quad
+ \sum_{k=1}^n(f(i_k)-f(j))\le f(j).
+\end{equation}
+Then $V_\mu(X)-V_\mu(Q)\ge m(X)-\card Q$ for every Borel probability $\mu$ with $\mu(U)=1$.
+If $Q$ is pairwise antipodal too, then $V_\mu(X)\ge m(X)$, and the
+gain of Theorem~\ref{measure} holds for compatible $u,v\in R$.
+Suppose finally that for every compatible pair in $X$ there is a partition of this kind, with $Q$ pairwise antipodal,
+whose last part $R$ contains the pair. The partition may depend on the pair. If $X$ has no compatible pair, no partition is needed.
+Then the conclusion of Theorem~\ref{body} holds for $X$.
+\end{theorem}
+
+For instance, \eqref{margin} holds when the slacks chosen at the points of $T$
+take only the values $0,1/2,1$ on $R$ and are positive at each point
+of $R$ that is compatible with the target where the slack was chosen. Indeed the sum is then
+a multiple of $1/2$. No condition on the values on $Q$ is needed. We do not know whether
+\eqref{goal} holds for every $X$ with a four-colorable compatibility graph.
+
+\subsection*{Conditions on supporting functions}
+We now assume nothing on colors. Let $Z\subseteq X$. A family
+of supporting slacks, each vanishing at some point of $Z$, is \emph{sufficient} for $Z$ if a vector $v$ serves
+each target $i\in Z$ for which $L_f(v)>0$ holds for every member $f$ of the family with
+$f(i)=0$. The converse is automatic, and a sufficient family has a member that vanishes at $i$ for each $i\in Z$. All supporting slacks that vanish at points
+of $Z$ form a sufficient family, by separation of the ray from $U$ in case of
+failure. For polytopes the slacks of the facets through points of $Z$ suffice.
+
+\begin{theorem}\label{binary}
+If a family of supporting slacks that take at most two values
+each on $X$ is sufficient for $X$, then $m(X)\le V(X)$. Equality holds exactly when
+the points of $X$ are pairwise antipodal in $K$.
+\end{theorem}
+
+We give two extensions with an arbitrary reference list $Q\subseteq X$.
+Put $R=X\setminus Q$ and consider the bound
+\begin{equation}\label{inc}
+ V(X)\ge V(Q)+\max\{0,m(X)-\card Q\}.
+\end{equation}
+It gives $V(X)\ge m(X)$ when $Q$ is pairwise antipodal,
+including $Q=\varnothing$.
+
+\begin{theorem}\label{order}
+Either of the following conditions on a sufficient family for $R$
+implies \eqref{inc}.
+\begin{enumerate}
+\item For any compatible $i,j\in R$ and any common light $v$ of $i$ and $j$,
+no two slacks $f$ of the family with $f(i),f(j)>0$ and $L_f(v)<0$ give
+strictly opposite comparisons between $f(i)$ and $f(j)$.
+\item There is a total order on $R$ for which no three distinct targets
+$i,j,k$ with $i$ earlier than $j$ and both pairs $ij,jk$ compatible
+have a slack in the family satisfying $0=f(k)<f(j)<f(i)$.
+\end{enumerate}
+\end{theorem}
+
+Under either condition with $Q=\varnothing$ and $X\ne\varnothing$,
+let $P$ denote the vertex set of $\conv X$. We will prove
+\begin{equation}\label{equal}
+ m(X)=V(X)\quad\Longleftrightarrow\quad
+ P\text{ is pairwise antipodal in }K\ \text{and}\ K+P=K+X.
+\end{equation}
+Thus the comparison is strict for targets in convex position
+with even one compatible pair. Extra targets matter in general.
+In a square the endpoints and midpoint of one edge require two
+directions and have volume ratio two, since the two endpoint
+translates cover the midpoint translate.
+
+The first condition allows one arbitrary slack among two-valued
+ones, or even two arbitrary slacks with oppositely proportional
+linear parts. The second gives a graph criterion. A \emph{facet slack} of a polytope is a supporting slack that vanishes on
+a facet. It is unique up to a positive factor. A polytope is
+called $r$-level here if each facet slack takes at most $r$
+values on its vertices.
+
+\begin{corollary}\label{threelevel}
+Let $K$ be a three-level polytope, let $X$ be a set of vertices of $K$, and let $Q\subseteq X$. If the closed neighborhoods of the two ends of every edge
+of the compatibility graph of $R=X\setminus Q$ are comparable by inclusion, then \eqref{inc} holds. In particular,
+$m(X)\le V(X)$ if deletion of a pairwise antipodal set from $X$ leaves a compatibility
+graph that is a disjoint union of cliques.
+\end{corollary}
+
+For the next bound, a unit outward normal $u$ of $K$ at a target $x$ satisfies
+$u(x)=h_K(u)=\max_K u$, where we view $u$ as a linear functional.
+A collection of normals is \emph{balanced} if its convex hull contains zero.
+
+\begin{theorem}\label{levels}
+Suppose that $m(X)\ge3$. If there is a balanced collection of unit
+outward normals at targets, each taking at most three values on $X$,
+then $V(X)\ge3$.
+Moreover, if $K$ is a four-level polytope, then $V(X)\ge3$ for every set $X$ of vertices of $K$ with $m(X)\ge3$.
+\end{theorem}
+
+This is a threshold result. It gives no further unit when four or more
+directions are needed. Section~\ref{sec:two} contains a similar criterion for two units
+of volume outside the translates of a reference list.
+
+\subsection*{The proofs}
+All bounds start from a list $Q\subseteq X$, which may be empty. For $t\in U$ the vectors $t-q$, $q\in Q$, serve $Q$.
+Points $t+i$ with $i\in W(t)$ lie outside $U+Q$. If we select such points for every $t$ and
+control how often two of them coincide, their number gives additional volume. When $Q$ is one of three color classes,
+the coincidences form paths and even cycles, and we lose nothing by sharing each point equally among its users
+(Section~\ref{sec:collisions}). In the equality case every edge of $K$ joins antipodal vertices.
+Then all two-dimensional faces are parallelograms, and projection along an edge shows that $K$ is a prism over a parallelotope
+(Section~\ref{sec:rigidity}). A fourth class is handled by a second list (Section~\ref{sec:lists}).
+In Section~\ref{sec:several} we select only some targets $i\in W(t)$, whose vectors $t-i$ still serve all of $W(t)$.
+The threshold in Theorem~\ref{levels} comes from linear equations on an integer grid
+(Sections~\ref{sec:grid} and~\ref{sec:three}).
+
+\subsection*{Earlier work}
+Schejter \cite[Section 2]{S} uses translates in the illumination
+problem. Lemma 3 there proves, by a count on a planar lattice, that three translates of $K$ with affinely independent centers have a union of more than
+twice the volume of $K$ if no translate of the three centers lies in $U$. Sections~\ref{sec:grid}--\ref{sec:two} also count on integer grids.
+The selection of one target of $W(t)$ for each $t$ by a fixed priority, and the count of
+all unserved targets, are taken from \cite[Lemma 7.1 and Section 2]{D}.
+Artstein-Avidan, Falah and Slomka \cite[Lemma 2.2]{V} prove that the faces of a polytope $K$ with
+$K+X=2K$, where $X$ is its vertex set, have the same property. We use this fact in Section~\ref{sec:rigidity}, as in
+\cite[Section 6]{D}. All other arguments are included below.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Compatible and antipodal pairs}\label{sec:pairs}
+Two targets are compatible precisely when a common translation takes
+both into $U$, by using the same small step at both.
+Equivalently the two corresponding translates of $U$ intersect. Indeed, if $p$ lies in $(U+x)\cap(U+y)$, then $p-x-y$ takes both $x$ and $y$ into $U$, and the converse is the same computation.
+Their failure to intersect is equivalent to antipodality.
+To see this, separate the two open translates. This gives a functional
+whose difference on the two targets is at least its width on $K$.
+The converse follows using the same functional.
+
+\subsection{From finite sets to measures}\label{sec:transfer}
+For a finite set $F\subset U$ write $F+X$ for the set of all sums $t+x$ with $t\in F$ and $x\in X$.
+We call $t$ an \emph{input} and $t+x$ an \emph{output}, and say that $t$ \emph{uses} the output $t+x$. An output can have several users.
+
+\begin{lemma}\label{transfer}
+Let $Q\subseteq X$, let $X$ be nonempty, and let $b$ be a bounded nonnegative Borel
+function on $U$. Suppose that every finite $F\subset U$ satisfies
+\begin{equation}\label{finite}
+ \card\big((F+X)\setminus(U+Q)\big)\ge \sum_{t\in F}b(t).
+\end{equation}
+Then $V_\mu(X)-V_\mu(Q)\ge\int b\,d\mu$ for every Borel probability $\mu$ with $\mu(U)=1$.
+\end{lemma}
+\begin{proof}
+Since $F+Q\subseteq U+Q$, the hypothesis gives $\card(F+X)-\card(F+Q)\ge\sum_{t\in F}b(t)$.
+Now let $p\ge0$ be a weight on finitely many points of $U$. Apply this inequality at each level $l\ge0$ to the set
+of points with weight greater than $l$, and integrate over $l$. Each output counts with the largest weight
+among its representations, and we get
+\begin{equation}\label{weighted}
+ \sum_{y}\max_{\substack{t+x=y\\ x\in X}}p(t)-\sum_{y}\max_{\substack{t+q=y\\ q\in Q}}p(t)\ge\sum_{t}b(t)p(t).
+\end{equation}
+
+Take a basis over the rationals of the rational span of all differences of labels in $X$. Divide its vectors
+by a common positive integer, so that these differences have integer coordinates. Let $G=G_N$ be the
+set of integer combinations of the basis vectors with coefficients between $-N$ and $N$. They are distinct.
+In rank zero take $G=\{0\}$. The finitely many shifts of the box $G$ relative to any one of them affect only
+bounded layers. Hence, as $N$ tends to infinity,
+\begin{equation}\label{boxes}
+ \frac{\card(G+X)}{\card G}\longrightarrow1,\qquad
+ \frac{1}{\card G}\,\card\Big(\bigcap_{q\in Q}(G+q)\Big)\longrightarrow1\quad(Q\ne\varnothing).
+\end{equation}
+
+For $g\in G$ let $\lambda_g$ be the law of $t-g$ for $t$ of law $\mu$. Put $\lambda=\sum_{g\in G}\lambda_g$ and
+$p_g=d\lambda_g/d\lambda$. For $\lambda$-almost every $u$ all points $u+g$ with $p_g(u)>0$ lie in $U$. Give $u+g$ the weight $p_g(u)$,
+apply \eqref{weighted}, and integrate with respect to $\lambda$. With $b=0$ outside $U$ the right side becomes
+\[
+ \sum_{g\in G}\int b(u+g)p_g(u)\,d\lambda(u)=\card G\int b\,d\mu .
+\]
+The outputs are the points $u+z$ with $z\in G+X$. If $g+x=z$, then $\lambda_g$ is the translate of $\mu_x$ by $-z$.
+Thus the integrated maximum at $u+z$ is at most $V_\mu(X)$ in the first sum of \eqref{weighted}. In the second sum it is exactly
+$V_\mu(Q)$ if $z-q\in G$ for all $q\in Q$, because then all labels of $Q$ occur, and it is nonnegative for every other $z$. Hence for nonempty $Q$
+\[
+ \card(G+X)\,V_\mu(X)-\card\Big(\bigcap_{q\in Q}(G+q)\Big)V_\mu(Q)\ge\card G\int b\,d\mu .
+\]
+For empty $Q$ omit the second term. Divide by $\card G$ and use \eqref{boxes}.
+\end{proof}
+
+\section{Collisions on the last two classes}\label{sec:collisions}
+
+\begin{lemma}\label{local}
+For each $t\in F$ take $B(t)\subseteq X$ inducing a bipartite
+compatibility graph, where $F\subset U$ is finite. Use outputs $t+i$ for $i\in B(t)$. Suppose
+that whenever two used outputs coincide, say $t+i=s+j$,
+both labels belong to both sets $B(t),B(s)$. Split one unit equally
+among the users of each distinct output. Then each input $t$ gets
+at least $m(B(t))$ units. If two compatible labels in $B(t)$
+both have exclusive outputs, that is, $t+u$ and $t+v$ for these labels $u,v$ each lie in just one of the open translates $U+x$, $x\in X$,
+the input gets at least half a unit more.
+\end{lemma}
+\begin{proof}
+Three users of the same output would give three distinct labels in
+each of the corresponding sets. Since their open translates meet,
+this makes a triangle, which is impossible.
+
+At $t$, draw an arrow $j\to i$ for distinct members of $B(t)$
+when $t+i-j\in F$. Two arrows into $i$ give three translates
+through $t+i$. Two arrows out of $j$ give three targets served by
+$t-j$. Both are impossible. Thus the arrows form paths, including
+isolated vertices, and even cycles, counting a reciprocal pair
+as a cycle of length two.
+
+Write $e$ for the number of arrows. Each shared output at $t$
+gives an incoming arrow, so the input gets at least
+$\card B(t)-e/2$. On a path of $k$ arrows one can select
+$\lceil k/2\rceil$ disjoint pairs by alternation. On an even cycle
+take half the edges. Each pair can be lit together, so
+$m(B(t))\le\card B(t)-e/2$, with an extra half saved when some
+path has odd length.
+
+Labels with exclusive outputs have indegree zero. If all paths
+have even length, choose the alternating pairs leaving the start
+of every path free. Thus two compatible labels with exclusive outputs
+can be paired in addition, saving another whole unit in this case.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{list} and \ref{measure}]
+For $X=\varnothing$ all terms vanish, so let $X\ne\varnothing$. Use $B(t)=W(t)$. All used outputs avoid $U+Q$, since $t+i-q\in U$
+would give a light at $i$. At a collision $t+i=s+j$, if $t-q$
+lit $j$ then $s-q=t-q+i-j$ would light $j$ too. Indeed combine
+$j+\varepsilon(t-q)\in U$ with $i$ in proportions
+$1:\varepsilon$. This contradicts $j\in W(s)$. Interchanging
+the roles gives both inclusions in Lemma~\ref{local}.
+Thus \eqref{finite} holds with $b(t)=m(W(t))$. This function is
+Borel since the individual illumination tests are open and there
+are only finitely many subsets. The fixed list and a cover of
+$W(t)$ suffice for $X$, proving Theorem~\ref{list} by Lemma~\ref{transfer}.
+
+In a proper three-coloring take one color as $Q$, using the color
+of neither $u$ nor $v$ when a compatible pair is specified.
+The open translates at $Q$ are disjoint, so $V_\mu(Q)=\card Q$.
+For $t\in E$, if both labels are in $W(t)$ use the additional
+half in Lemma~\ref{local}. Otherwise at least one of their outputs
+is unused and lies outside $U+Q$ by exclusivity. These extra outputs
+are distinct, even as $t$ varies. The set $E$ is Borel, since it is a Boolean combination of finitely many open sets. Thus we can add
+$\mathbf 1_E(t)/2$ to $b(t)$ before we apply Lemma~\ref{transfer}. This proves
+Theorem~\ref{measure}.
+\end{proof}
+
+\section{Rigidity at the body bound}\label{sec:rigidity}
+
+\begin{proof}[Proof of Theorem~\ref{body}]
+For normalized volume use $K+X\subseteq 2K$ and
+Theorem~\ref{measure}. Suppose $m(X)=2^d$. Replace $X$ by the
+vertices of its convex hull, preserving $m$ and the coloring. Now
+$K+X$ fills $2K$ by equality of volumes and closedness, since every
+nonempty relatively open subset of $2K$ has positive volume.
+For each extreme point $x$ of $K$, writing $2x$ as a sum forces
+$x\in X$. Hence $K=\conv X$ is a polytope with vertex set $X$.
+
+Suppose some edge $[u,v]$ of $K$ has compatible endpoints.
+For every vertex $j\ne u$ the point $u+u-j$ is outside $K$ by
+extremality. For $j$ outside $\{u,v\}$ the point $u+v-j$ is
+outside $K$, by evaluating a functional exposing the edge.
+Choose a facet containing $v$ but not $u$, possible since the
+facets through $v$ intersect in $v$. For an interior point $w$
+sufficiently close to $v$, the direction $w-u$ strictly increases
+the outward normal functional of that facet. Put
+$t=u+\varepsilon(w-u)$ for small $\varepsilon>0$.
+Then $t\in U$ and $t+v-u$ lies beyond that facet. All the preceding
+exclusions persist with $t$ in place of the first $u$, by closedness
+and finiteness. Therefore $t+u$ lies only in $U+u$ and $t+v$ lies only in $U+v$, so $t$ and an open neighborhood lie in $E$,
+contradicting equality by Theorem~\ref{measure}.
+
+Thus every edge has antipodal endpoints. This property and the
+covering by vertex translates pass to each positive-dimensional
+face. Restrict the separating functionals to that face, where the
+range is still positive since both endpoints occur. For the covering,
+a functional exposing the face forces both summands of a doubled
+point in it to belong to that face, as in \cite[Lemma 2.2]{V} and \cite[Section 6]{D}.
+
+In particular every two-dimensional face is a parallelogram.
+Indeed let $\alpha,\beta$ be consecutive interior angles in such
+a polygon. Place the joining edge horizontally with the polygon
+above it. A functional minimized at its left endpoint and maximized
+at the right has linear part positively proportional to $(1,s)$.
+Testing the two adjacent edges gives
+\[
+ -\cot\alpha\le s\le\cot\beta,
+ \qquad \alpha+\beta\le\pi.
+\]
+Summing gives $2(n-2)\le n$ for an $n$-gon. A triangle fails
+the covering, since twice its barycenter cannot be written as a
+vertex plus a point of the triangle. With four vertices all
+consecutive angle sums equal $\pi$, proving the claim. This
+argument applies also to $K$ itself in dimension two.
+
+We show by induction on dimension, starting with a segment, that a polytope is a parallelotope if both ends of each edge are antipodal in it and the translates by its vertices cover its double.
+Fix any edge $[u,v]$ and project along $v-u$ to a complementary
+hyperplane, with image polytope $P$. The edge is the whole fiber
+over a vertex of $P$, since a functional exposing it descends to
+the projection. Whenever a vertex fiber is a translate of this
+edge, every neighboring vertex has such a fiber too. Indeed the
+preimage in $K$ of the joining edge of $P$ is a face of dimension
+at most two by exposure and the one-dimensional kernel. It has
+dimension two since it contains the given fiber and projects onto
+the joining edge. It is a parallelogram with the given fiber as
+one side and the other fiber as its opposite side. This includes
+the case where $P$ itself is a segment.
+Connectivity of the edge graph of $P$ now gives the claim at every
+vertex. For example, one can reach a chosen vertex by following
+edges increasing a functional exposing it, since the incident
+edge directions generate each tangent cone.
+
+Take an affine functional $f$ of range $[0,1]$ on $K$ with
+$f(u)=0$, $f(v)=1$. Each of these translated fibers spans that
+whole interval under $f$. In the affine coordinates given by the
+projection and $f$, the body lies in $P\times[0,1]$ and contains
+all its vertices. Thus it is that prism. Its base is a facet,
+hence a parallelotope by inheritance and induction.
+
+Conversely the $2^d$ vertices of a parallelotope are pairwise
+antipodal and one light per vertex covers its boundary.
+Returning to the original $X$ proves the claimed equivalence.
+\end{proof}
+
+\section{Two successive lists}\label{sec:lists}
+
+\begin{proof}[Proof of Theorem~\ref{four}]
+Take a finite $F\subset U$. At input $t\in F$ call a label active
+if no $t-q$, $q\in Q$, passes at that label. Each $q$ itself is
+inactive. If $i$ is active then $t+i$ is outside $U+Q$, since
+$t+i-q$ interior would imply that $t-q$ passes at $i$.
+
+Take all active $a\in T$ at each input $w$ and reserve $w+a$.
+They are distinct across all choices because $T$ is pairwise antipodal.
+Write $T(t)$ for the active part of $T$ at $t$.
+
+For $j\in R$ start an exclusion at $t_0\in F$ whenever
+\[
+ t_0+j=w+a,\qquad w\in F,\quad a\in T(w).
+\]
+Exclude $j$ also at every input reachable from $t_0$ by a sequence
+of steps $i-j$ staying in $F$, where each $i$ is a neighbor of $j$
+in $R$. Include the empty sequence. Retain at $t$ the active labels
+of $R$ not excluded there, forming $B(t)$.
+
+At every input $t$ reached from this start, the same $a$ is active
+and $t-a$ passes at $j$. Indeed $t_0+j-a=w\in U$,
+and adding $i-j$ preserves passing at $j$ since each chosen slack
+there is nonnegative at $i$. For activity of $a$, fix $q\in Q$.
+If $a,q$ are incompatible then $t-q$ cannot pass at both.
+Otherwise take a chosen slack $f$ at $a$ with $f(w)\le f(q)$
+using activity at $w$. The starting equality gives compatibility
+of $a,j$ and
+\[
+ 0<f(t_0)=f(w)-f(j)\le f(q)-f(j).
+\]
+Thus $f$ is among the slacks in \eqref{margin}. The total change
+in $f$ is strictly less than one since both inputs are interior.
+It follows that $f(t)\le f(t_0)+f(j)=f(w)\le f(q)$.
+This proves activity.
+
+Consequently
+\[
+ \card T(t)+m(B(t))\ge m(X)-\card Q .
+\]
+Indeed use the vectors $t-q$ for $q\in Q$, the vectors $t-a$ for $a\in T(t)$,
+and a cover of $B(t)$. Replace each vector of the first two kinds by a light for
+all targets at which it passes. This serves even the excluded active labels.
+
+The outputs $t+j$ with $j\in B(t)$ avoid the reserved outputs by
+the empty sequence, and avoid $U+Q$. At a collision $t+j=s+i$
+of two retained outputs, $j$ remains active at $s$ because
+$s=t+j-i$ weakly decreases all slacks at $j$. If $j$ were
+excluded at $s$, the step $i-j$ would exclude it at $t$.
+Indeed distinct colliding labels are neighbors. Interchanging roles
+gives both inclusions. Apply Lemma~\ref{local} to the retained
+outputs. Together with the reserved outputs this proves
+\eqref{finite} with $b=\max(0,m(X)-\card Q)$.
+
+For pairwise antipodal $Q$ we have $V_\mu(Q)=\card Q$.
+If compatible $u,v\in R$ have exclusive outputs, then either
+both are retained or any absent one's output is unused, even by
+the reserved list. Thus in this case the same extra half per input
+in $E$ as in Theorem~\ref{measure} is available.
+Lemma~\ref{transfer} proves the measure claims. Finally the partition and slack
+condition restrict to the vertices of the target hull. When every
+compatible pair can be left in $R$ by a suitable choice, the
+entire rigidity argument applies, choosing the partition for
+the edge under consideration. If there are no compatible pairs,
+disjoint open translates already give $V_\mu(X)=m(X)$ and there
+is no compatible edge to exclude.
+\end{proof}
+
+
+\section{Choosing several targets at one input}\label{sec:several}
+
+The rest of the paper does not use Sections~\ref{sec:collisions}--\ref{sec:lists} and concerns volume. As before $Q\subseteq X$ and $R=X\setminus Q$.
+We also write $x_i$ for the position of a label $i$.
+
+For $t\in U$ recall that $W(t)$ consists of the targets missed by all
+$t-q$, $q\in Q$. They belong to $R$. Count images $t+i$ for selected
+$i\in W(t)$. Every such image avoids $U+Q$. We call a coincidence of two images with different labels a \emph{collision}. If
+\[
+ t+i=t'+j,\qquad i\in W(t),\quad j\in W(t'),
+\]
+then both labels belong to both missed sets. For instance if $t-q$
+illuminates $j$, so does $t'-q=t-q+i-j$, since adding $i-j$
+preserves strict inward inequalities at $j$.
+
+For later use, when $m(X)>\card Q$, selecting the first missed label in
+a fixed order gives an injection by this observation. Translation
+on each of the finitely many measurable pieces therefore gives
+\begin{equation}\label{one}
+ V(X)\ge V(Q)+1.
+\end{equation}
+Boundaries of the finitely many translates are null, and illumination
+at a fixed point is an open condition on vectors.
+
+\subsection{Inclusion of illuminated sets}
+Write $B_i(t)$ for the labels of $X$ illuminated by $t-i$,
+including $i$. Under the second condition of Theorem~\ref{order},
+if $i$ precedes $j$ in $R$ and $j\in B_i(t)$, then
+$B_j(t)\cap R\subseteq B_i(t)\cap R$.
+Otherwise take $k\in R$ illuminated by $t-j$ but missed by $t-i$.
+It differs from $i,j$. By sufficiency some member $f$ of the family with $f(k)=0$ has
+$f(j)<f(t)\le f(i)$. Here $f(j)>0$, since otherwise $t-i$
+could not illuminate $j$. This contradicts the order condition.
+
+Keep each $k\in W(t)$ illuminated by no $t-l$ with $l$ earlier in
+$W(t)$. From any label in $W(t)$ pass repeatedly to an earlier
+label $l$ such that $t-l$ illuminates it, while possible. The sets $B_i(t)\cap R$ along
+this chain increase by inclusion. It follows that the kept labels
+give at least $m(X)-\card Q$ lights since they suffice to cover $W(t)$.
+A collision between $t+k$ and $t'+l$ for an earlier $l$ would
+put $l$ in $W(t)$ with $t+k-l$ interior, excluding $k$.
+Integration as in \eqref{one} proves \eqref{inc}.
+
+For Corollary~\ref{threelevel}, order by decreasing size of the
+closed neighborhood, breaking ties arbitrarily. If $i$ precedes $j$
+and $ij,jk$ are edges on three distinct labels, then $ik$ is an edge.
+But a facet slack $0=f(k)<f(j)<f(i)$ places $i,k$ on opposite
+supports because there are only three vertex levels. This proves
+the corollary.
+
+\subsection{A criterion using the largest violations}
+We prove the first alternative of Theorem~\ref{order} in a
+more general form. In this subsection work with a nonempty $R$,
+the empty case of \eqref{inc} being immediate.
+
+For each $k\in R$ take a nonempty compact family $D_k$ of supporting
+slacks vanishing at $k$. Suppose for each $Y\subseteq R$ that
+existence of a vector strictly positive under all the $L_f$ for
+$f\in D_k$, $k\in Y$, implies existence of a common light for $Y$.
+These two vectors need not be the same.
+For vectors $v$ define
+\[
+ d_k(v)=\max\big\{0,\ \max_{f\in D_k}(-L_f(v))\big\}.
+\]
+Choose any set $\mathcal N$ of ordered pairs of incompatible labels of $R$,
+possibly empty. At a common light $v$ of distinct $i,j\in R$,
+say $i$ is preferred to $j$ if there is a $k\in R$ satisfying
+one of the following conditions.
+\begin{enumerate}
+\item $(j,k)\in \mathcal N$ and $(i,k)\notin \mathcal N$.
+\item Neither pair belongs to $\mathcal N$, $d_k(v)>0$, and every
+maximizer $f$ at $k$ satisfies $0<f(i)<f(j)$.
+\end{enumerate}
+
+\begin{theorem}\label{deficit}
+Suppose no two opposite preferences hold at the same common light.
+Then \eqref{inc} holds, and for $Q=\varnothing$ the equality
+criterion \eqref{equal} holds.
+\end{theorem}
+
+This covers the first alternative of Theorem~\ref{order} by
+taking $\mathcal N$ empty and $D_k$ the normalized closure of the
+sufficient family through $k$. Normalize linear parts to Euclidean
+length one. The intercept is then fixed by the support condition,
+so the closure is compact. Each family through $k$ must be nonempty
+by sufficiency, and adding supporting slacks preserves sufficiency.
+Opposing preferences would give a violation on the original family,
+since the two comparisons, positivity and negativity of the
+evaluations at $v$ are strict.
+
+\begin{proof}[Proof of the bound in Theorem~\ref{deficit}]
+For each $i\in W(t)$ form the vector
+\[
+ A_i(t)_k=
+ \begin{cases}
+ +\infty &(i,k)\in \mathcal N,\\
+ d_k(t-i)&\text{otherwise},
+ \end{cases}\qquad k\in R.
+\]
+Use one representative per distinct coordinatewise minimal
+vector, breaking ties by a fixed order.
+Omit the null sets where $\max_{f\in D_k}(-L_f(t-i))=0$
+for any $i,k\in R$. These lie on the translated boundaries
+of closed convex cones. Indeed an interior point of the cone
+on which all evaluations are nonnegative gives strictly positive
+values for each nonzero form, hence a positive minimum by
+compactness. All selections are measurable by continuity of the
+finite entries. The zero coordinates of any vector admit a common
+light by hypothesis. Each $i$ has zero in its own coordinate,
+so a representative below or equal to its vector covers it.
+Thus at least $m(X)-\card Q$ representatives are selected.
+
+Suppose $t+i=t'+j$ for distinct selected labels. Both belong
+to $W(t)$ and to $W(t')$. Set
+\[
+ v=t-j=t'-i,\qquad w=j-i.
+\]
+This $v$ illuminates both labels. Where both entries are finite,
+the comparison of $i$ with $j$ at $t$ compares $d_k(v+w)$ with
+$d_k(v)$, and at $t'$ it compares $d_k(v)$ with $d_k(v-w)$.
+Convexity gives
+\[
+ d_k(v+w)<d_k(v)\ \Longrightarrow\ d_k(v)<d_k(v-w).
+\]
+Thus a strict improvement for $i$ at $t$ persists at $t'$,
+including the case of a fixed infinite entry. The reverse
+statement holds starting with $j$ at $t'$.
+If the vectors were equal at one input, the selected label at
+the other could not improve any coordinate and minimality would
+force equality there too, impossible by fixed priority. Otherwise
+each selected label improves some coordinate at its selection input.
+
+An improvement for $i$ against an infinite entry gives the first
+preference test. For a finite improvement, $d_k(v)>0$ and
+every maximizing $f$ has $L_f(w)>0$, hence $f(i)<f(j)$.
+Since $L_f(v)<0$ and $v$ illuminates both targets, the two slacks
+are positive. This gives the second preference test.
+The reverse improvement similarly prefers $j$, a contradiction.
+Translation on the selected regions proves \eqref{inc}.
+\end{proof}
+
+\subsection{Equality by reserving one light}
+
+Assume $Q=\varnothing$ in either condition (2) of Theorem~\ref{order} or
+Theorem~\ref{deficit}. Both conditions are inherited on restricting
+the label set. In the former case discard slacks no longer meeting
+a target. In the latter restrict $\mathcal N$ and keep the same families
+at the remaining labels.
+
+First suppose that $m(X')<m(X)$ for every proper subset $X'$ of $X$.
+For every ordered pair $i,j$ of distinct targets there is a
+supporting slack through $i$ positive at $j$. Otherwise every
+light at $j$ would illuminate $i$, contradicting minimality.
+The separating slack here may be any supporting slack of $K$.
+
+Suppose that $i,j$ are compatible. Reserve the translate $K+j$
+and apply the relevant selection to $W(t)=X\setminus B_j(t)$.
+We retain the tests on the \emph{whole} of $X$, including the
+label $j$ in the illuminated sets or as a coordinate of the
+vectors. Only the set of candidate representatives changes.
+The same collision proofs apply, and the representatives cover
+$W(t)$ at the cost of at least $m(X)-1$ images. We show that on
+an open set of inputs they suffice to cover $X$, giving at least
+$m(X)$ images there, apart from the null sets already excluded.
+
+Under condition (2) of Theorem~\ref{order} take $i$ earlier. For a common
+light $v$ let $t=i+\epsilon v$ with $\epsilon>0$ small. Then
+$t$ is interior, $t-i$ illuminates $j$ and $t-j$ misses $i$
+strictly by the separating slack. These conditions hold on a
+neighborhood. We have $B_j(t)\subseteq B_i(t)$ and $i\in W(t)$.
+Following the earlier-label chain from $i$ within $W(t)$ gives
+a kept label whose full illuminated set contains $B_i(t)$.
+This proves the extra count.
+
+For Theorem~\ref{deficit}, choose a common light $v$ off the
+finitely many cone boundaries for the families $D_k$.
+This is possible since the common lights form a nonempty open
+set. Interchange the labels if necessary so that $j$ is not
+preferred to $i$ at $v$. Again put $t=i+\epsilon v$.
+For small positive $\epsilon$ the input is interior and
+$t-j$ strictly misses $i$. Set
+\[
+ B=\{k:(i,k)\notin \mathcal N,\ d_k(v)=0\}.
+\]
+Every coordinate in $B$ is zero in $A_i(t)$, with strict positive
+evaluations on its family. We claim $B_j(t)\subseteq B$ locally.
+Indeed $(j,k)\in \mathcal N$ makes illumination of $k$ by $t-j$
+impossible. Otherwise $(i,k)\notin \mathcal N$ by absence of the first
+preference for $j$. If $d_k(v)>0$, every maximizing slack has
+$f(j)>0$ since $v$ illuminates $j$. Absence of the second
+preference gives a maximizing $f$ with $f(i)\le f(j)$. Hence
+\[
+ L_f(t-j)=f(i)-f(j)-\epsilon d_k(v)<0.
+\]
+Thus $t-j$ misses $k$. These finitely many strict exclusions
+and the zero coordinates on $B$ persist on a neighborhood of $t$,
+the latter by compactness. A selected vector below or equal to
+$A_i(t)$ therefore covers $B$ as well. This proves the extra
+count in the second argument too.
+
+Integration with the reserved unit gives $V(X)>m(X)$ whenever
+the minimal family has a compatible pair. For general nonempty $X$
+choose an inclusion-minimal $Y\subseteq X$ with $m(Y)=m(X)$.
+If $V(X)=m(X)$, heredity gives
+\[
+ m(X)=m(Y)\le V(Y)\le V(X)=m(X).
+\]
+Thus $Y$ is pairwise antipodal and $K+Y=K+X$, since the nested
+finite unions of equal volume are closures of their interiors.
+Cancelling the support function of $K$ gives $\conv Y=\conv X$.
+Each point of $Y$ is a vertex, as is seen by adding the
+functionals separating it maximally from each other member via
+opposite supports. Singletons are immediate. Hence $Y=P$, the vertex set of $\conv X$.
+Conversely when $P$ is pairwise antipodal and $K+P=K+X$, the
+volume ratio equals $\card P$. At least $\card P$ lights are necessary and
+one per vertex suffices by convex combinations.
+This proves \eqref{equal}.
+
+Finally, under the two-value hypothesis condition (2) of Theorem~\ref{order}
+holds in any order. If equality holds then $P$ is pairwise
+antipodal. In a convex representation of $x\in X$ by $P$, every
+slack in the family is constant on the positive-weight terms,
+since $f(x)$ is an endpoint of its range on $X$. Two distinct
+such terms would therefore have identical lighting cones,
+contrary to antipodality. Thus $X=P$. The converse follows
+from \eqref{equal}, proving Theorem~\ref{binary}.
+
+\section{Counting on an integer grid}\label{sec:grid}
+
+For a finite tuple family, a tuple is minimal if no different tuple
+is weakly smaller in every coordinate. Count identical minimal
+tuples only once. We will use the following elementary devices
+for both polynomial arguments.
+
+\begin{lemma}\label{grid}
+Suppose $V(X)-V(Q)<r$ for a positive integer $r$. Index the labels
+of $R$ by $1,\ldots,N$, write $e_k$ for the coordinate vectors
+of $\Z^N$, and fix arbitrary real columns $v_k$ of length $r$.
+There exist $w\in\R^d$ and a nonzero, finitely supported family
+$g_n\in\R^r$ indexed by $\Z^N$ such that, writing
+$t_n=w+\sum n_k x_k$,
+\[
+ g_n\ne0\ \Longrightarrow\ t_n\in U,\qquad
+ \sum_k v_k\cdot g_{m-e_k}=0\quad\text{if }t_m\notin U+Q.
+\]
+\end{lemma}
+\begin{proof}
+Use inputs $n$ in $[-b,b]^N\cap\Z^N$ with $t_n\in U$.
+Count distinct output indices $m=n+e_k$ with
+$t_m\notin U+Q$. Integrating over offsets $w$ gives input
+count $(2b+1)^N\vol K$ for integer $b$, and output count at most
+$(2b+2)^N(V(X)-V(Q))\vol K$. Indeed the outputs belong to
+$[-b,b+1]^N$ and project into $(K+X)\setminus(U+Q)$.
+For large $b$ some offset gives fewer outputs than $r$ times
+the inputs. Thus the homogeneous scalar equations have a nonzero
+solution on the inputs, extended by zero. We count distinct
+indices even if some project to the same point.
+\end{proof}
+
+\begin{lemma}\label{pareto}
+Suppose any $r$ of the $N\ge r$ columns $v_k$ are independent.
+Fix real tuples $D(k)$ of the same length and margins $b(n)$
+satisfying
+\[
+ b(n+e_l-e_k)=b(n)+D(k)-D(l).
+\]
+For $b(n)\ge0$ coordinatewise, suppose two lists of scalars
+$(a_k(n))_k,(a'_k(n))_k$ represent the same vector in the columns
+$v_k$. Suppose they differ at only finitely many such indices,
+and that on each move $n'=n+e_l-e_k$ staying in this region,
+\[
+ a_l(n')-a'_l(n')=a_k(n)-a'_k(n).
+\]
+If the lists differ anywhere in the region, at least $r+1$
+distinct tuples $D(k)$ are minimal.
+\end{lemma}
+\begin{proof}
+Give the coordinate vectors distinct weights with higher weight
+for a strictly smaller tuple in the partial order.
+Maximize this linear functional on the indices of disagreement.
+At least $r+1$ columns differ there. For any such $k$,
+a move to a higher-weight $l$ with $D(l)\le D(k)$ would preserve
+disagreement and increase the functional. Thus each differing
+column is a highest-weight representative of a distinct minimal tuple.
+\end{proof}
+
+\section{Three units from supporting normals}\label{sec:three}
+
+Call a set of targets \emph{blocked} if no one direction illuminates all of them.
+
+Assume $m(X)\ge3$ and $V(X)<3$. In Lemma~\ref{grid} use
+$Q=\varnothing$, $r=3$ and columns any three of which are
+independent, for example $(1,z_k,z_k^2)$ for distinct real $z_k$.
+With independent variables $Z_k$ and Laurent monomials $Z^n$,
+form the vector polynomials
+\[
+ F=\sum_k v_k Z_k,\qquad g=\sum_n g_n Z^n.
+\]
+Then $F\cdot g=0$ identically. Write $g=F\times H$ for a Laurent
+polynomial vector $H$. To verify existence, clear negative
+powers in $g$ and change variables linearly so the three entries
+of $F$ are the first three variables $A,B,C$. Modulo $A$ the last
+two components of the cleared vector have the form $(CP,-BP)$
+by coprimality. Subtract the cross product of $F$ with $(P,0,0)$
+using a polynomial lift of $P$. The last two components are now
+multiples of $A$ and can be matched by a cross product with
+first input component zero. The dot product identity forces
+agreement of the first component as well. Undo the change and
+the clearing of monomials.
+
+\subsection{A scalar on a union of spherical caps}
+For unit $u$ put $M(u)=\max_k u(x_k)$. For each grid index $s$ let
+\[
+ \Omega_s=\{u:u(t_s)+2M(u)\ge h_K(u)\}.
+\]
+There are locally constant scalars $c_s$ on $\Omega_s$, identically
+zero except for finitely many $s$, such that
+\begin{equation}\label{caplocal}
+ H_n=\sum_k v_k c_{n-e_k}(u)
+ \quad\text{whenever }u(t_n)+M(u)\ge h_K(u).
+\end{equation}
+All values on the right are defined by $u(x_k)\le M(u)$.
+
+To prove this fix $u$. Give coefficients of $H$ and $g$ at index
+$n$ height $u(t_n)$, and terms of $F$ height $u(x_k)$.
+If the highest part of $H$ has height $D$ with
+$D+M(u)\ge h_K(u)$, its cross product with the highest part of
+$F$ vanishes since $g$ is supported over $U$. It therefore
+equals that highest part of $F$ times a scalar Laurent polynomial.
+Indeed the vectors are proportional over the fraction field, and
+the three leading-vector entries of $F$ have no common nonunit
+factor. For a single leading monomial this is immediate.
+Otherwise two independent linear combinations of the entries are
+coprime linear forms, by pairwise independence of the columns.
+This also gives coprimality in the Laurent ring. The scalar has
+pure height $D-M(u)$, using the offset $w$ in its heights,
+as is seen by separating its distinct height components.
+
+Subtract $F$ times this scalar from $H$. This preserves $g$ and
+removes the highest part. The process ends with a scalar Laurent
+polynomial $P$ such that every term of $H-FP$ has height strictly
+below $h_K(u)-M(u)$. Indeed a new term descends by one of the
+finitely many positive gaps $M(u)-u(x_k)$, so only finitely
+many heights above the cutoff are reachable from the original
+support. If no gap is positive each step only removes terms.
+
+For $u\in\Omega_s$ set $c_s(u)=P_s$. Such coefficients are unique.
+A difference of two possible polynomials with any term of height
+at least $h_K(u)-2M(u)$ would give, after multiplication by $F$,
+a nonzero highest part at or above the cutoff. The same $P$
+works in a neighborhood of $u$ by the strict inequalities on the
+finite support of $H-FP$. This gives local constancy and, by a
+finite subcover of the sphere, finite support in $s$.
+Reading the high coefficients yields \eqref{caplocal}.
+
+Write $p=-t_s$. The set $\Omega_s$ is the union of the caps
+\[
+ C_s(i)=\{u:u(2x_i-p)\ge h_K(u)\}.
+\]
+Each nonempty cap is connected, being the spherical section of
+a convex cone with no antipodal pair. Call its constant value
+$c_s(i)$. Two caps meet exactly when the segment between
+their two defining points misses $U$, by separation.
+
+\subsection{Normalizing the scalar}
+At each $s$ at most one scalar value has a blocked set of labels
+among its nonempty caps. Indeed, suppose two such families
+$A,B$ have different values. For each $i\in A$, $j\in B$ the
+segment between $2x_i-p$ and $2x_j-p$ meets $U$.
+For a blocked family $A$ there are affine functions $f_i$
+nonnegative on $K$, with $f_i(x_i)=0$ and $\sum_{i\in A} f_i=1$
+identically. To see this take a finite convex combination of
+unit supporting normals through these targets giving zero, by
+strict separation. Indeed the union of unit normals at the
+finitely many labels of the family is compact. If its convex hull
+excluded zero, a strictly separating functional would supply a
+common light. Group the weighted slacks
+by label and divide by their constant sum, positive at any interior
+point. Some of the $f_i$ may be zero. Take analogous functions $b_j$ on $B$.
+
+Keep indices with $f_i(p)>0$ and $b_j(p)>0$ on their respective
+sides. A retained function is not zero, so it is strictly positive on $U$. An interior point at fraction $\lambda$ towards $2x_j-p$
+gives
+\[
+ 2\lambda f_i(x_j)>f_i(p),\qquad
+ 2(1-\lambda)b_j(x_i)>b_j(p).
+\]
+Thus $0<\lambda<1$. Multiply the resulting lower bounds for
+$2f_i(x_j)$ and $2b_j(x_i)$ by $b_j(p)$ and $f_i(p)$,
+respectively. Adding gives strictly more than $4f_i(p)b_j(p)$.
+Sum over all retained pairs. Since the retained $f_i(x_j)$ sum
+to at most one for fixed $j$, and likewise for $b_j(x_i)$ at
+fixed $i$, the retained sums $A_0,B_0$ at $p$ satisfy $2(B_0+A_0)>4A_0B_0$, impossible since both
+are at least one.
+
+Subtract at each $s$ the value with a blocked label set when it
+exists, and otherwise subtract zero. These constants are the
+coefficients of a finite Laurent polynomial. Subtracting $F$ times
+it from $H$ preserves \eqref{caplocal} for the adjusted scalars and
+does not change $g$.
+
+\subsection{Comparison of two witnesses}
+At any grid input $n$ the labels missed by the single vector $t_n$
+form a blocked set, since otherwise two lights would serve $X$, while $m(X)\ge3$. For each missed $i$ choose a unit outward
+normal $u$ at $i$ with $u(t_n)\ge0$, called a \emph{witness} at $i$. It belongs to $C_{n-e_k}(i)$
+for every $k$, hence
+\[
+ H_n=\sum_k v_k c_{n-e_k}(i).
+\]
+For two missed labels $i,j$ with witnesses $u,u'$, apply
+Lemma~\ref{pareto} with
+\[
+ b(n)=(u(t_n),u'(t_n)),\qquad
+ D(k)=(h_K(u)-u(x_k),h_K(u')-u'(x_k)).
+\]
+Throughout the common nonnegative region the same two labels
+remain missed with these witnesses. The scalar lists have finite
+support and the difference is inherited because
+$n+e_l-e_k-e_l=n-e_k$.
+If the first coordinate of $D(k)$ takes at most three values, at most three
+distinct pairs are minimal, one per first coordinate. The two
+lists then coincide.
+
+By balance, some such first witness exists at every $n$.
+Consequently the lists coincide over the entire blocked set.
+Every common entry must be zero by the normalization. This gives
+$H=0$, contrary to $g\ne0$, proving the first assertion of
+Theorem~\ref{levels}.
+
+For the second, an incompatible pair $Q$ gives $V(Q)=2$
+and \eqref{one} applies. Otherwise the opposite supporting plane
+of each facet meeting $X$ contains no target, so the facet normal
+takes at most three values on $X$. The normals of these facets
+are balanced since strict separation would give one common light.
+This proves the second assertion.
+
+\section{Two additional units outside a fixed list}\label{sec:two}
+
+In this section $Q\subseteq X$ is nonempty, $R=X\setminus Q$ and
+$m(X)\ge \card Q+2$. For arbitrary $t\in\R^d$ let $W(t)$ again be the labels
+in $R$ missed by all $t-q$ with $q\in Q$. For $t\in U$
+this set is blocked since the vectors $t-q$ serve $Q$.
+At $i\in W(t)$ choose for each $q\in Q$ a unit outward normal $u_{iq}$ at $i$
+with $u_{iq}(t-q)\ge0$. We call these normals witnesses at $i$. They may differ for different $q$.
+For $k\in R$ put $D_i(k)=(u_{iq}(x_i-x_k))_{q\in Q}$.
+
+\begin{theorem}\label{multi}
+Let $Q\subseteq X$ be nonempty with $m(X)\ge\card Q+2$. On $W(t)$ join $i,j$ when some choices of witnesses give at most
+two distinct minimal tuples among $(D_i(k),D_j(k))$, $k\in R$.
+If this graph is connected for every $t\in U$, then
+$V(X)\ge V(Q)+2$.
+\end{theorem}
+
+For example, suppose at each input each missed target admits a
+single witness valid against all the reference lights, and one
+such witness takes at most two values on $R$. Then that label
+joins all the others, by counting minimal pairs as before.
+
+\begin{proof}
+Suppose the inequality fails. Use Lemma~\ref{grid} with $r=2$,
+now indexing only $R$, and with $(-z_k,1)$ for distinct real $z_k$ in place of the columns $v_k$ there. From now on $v_k=(1,z_k)$. The scalar equations
+then read
+\[
+ \sum_k\det(v_k,g_{m-e_k})=0\quad
+     (t_m\notin U+Q).
+\]
+At indices $n$ with $i\in W(t_n)$
+define $H_i(n)$ to be the first coordinate of $g_n$ minus
+$\sum_{k\ne i}H_i(n+e_i-e_k)$. Start with zero above the largest
+$i$-coordinate of the support of $g$ and descend. This is
+well-defined because every step $e_i-e_k$ preserves the miss at
+$i$, by the witness inequalities. In fact
+\begin{equation}\label{plane}
+ g_n=\sum_k v_k H_i(n+e_i-e_k).
+\end{equation}
+The first coordinates agree. At $m=n+e_i$ the determinant equation
+holds since $i$ is missed. The proposed right sides satisfy it too,
+by cancellation of the terms indexed by $(k,l)$ and $(l,k)$.
+All terms other than that in the determinant against $v_i$ already
+agree by descending induction. This proves \eqref{plane}.
+The recurrence for $H_i$ does not involve the chosen witnesses. Hence the list at $i$ is the same
+for every edge of the graph at $i$, also when different edges use different witnesses.
+
+If $H_i(n+e_i-e_k)\ne0$, the recurrence reaches a support input
+of $g$ projecting to
+\[
+ x_i+(t_n-x_k)+\sum_l c_l(x_i-x_l)\in U
+ \qquad (c_l\text{ nonnegative integers}).
+\]
+Averaging this point with $c_l$ copies of each $x_l$ gives an
+interior point, so $t_n-x_k$ lights $i$.
+
+We need finiteness for fixed witnesses. Let $\Gamma_i$ consist of
+the indices with all margins $u_{iq}(t_n-q)$ nonnegative.
+Use their sum as height. A step $e_i-e_k$ increases it by
+the sum of the entries of $D_i(k)$. Let $J$ consist of the
+labels with $D_i(k)=0$. These steps and their negatives preserve
+every margin.
+
+Use the polynomial notation of Section~\ref{sec:three} with the present planar
+columns, and write $F_J=\sum_{k\in J}v_kZ_k$. Start with $G=g$.
+Let $B$ be the highest part of $G$ restricted to $\Gamma_i$, when
+this restriction is nonzero. Then $\det(F_J,B)=0$ identically.
+Indeed in the equations at $m=n+e_i$ on that height in $\Gamma_i$,
+terms outside $J$ sample higher terms in $\Gamma_i$ and vanish.
+Every possible product term at $m=a+e_j$ with $j\in J$ and $a$ in the support of $B$
+is tested at $n=a+e_j-e_i$ since the steps inside $J$ are reversible
+there.
+
+As before, $B=F_J L$ for a scalar Laurent polynomial $L$,
+by coprimality or the single monomial case. Each exponent $s$
+of $L$ has $s+e_i$ in $\Gamma_i$ at the chosen height. Indeed split
+$L$ by the tuple of margins at $s+e_i$. Multiplication by $F_J$
+carries each part to its own tuple, injectively.
+Replace $G$ by $G-FL$. This preserves the determinant equations
+and adds only lower terms inside $\Gamma_i$ after removing $B$.
+As heights there are nonnegative and there are only finitely
+many positive decrements, the process terminates.
+For the sum $P$ of these scalar polynomials we get
+$g_n=\sum_k v_k P_{n-e_k}$ on $\Gamma_i$.
+The first coordinate now gives $H_i(n)=P_{n-e_i}$ there by
+descending induction starting above the finite supports of $g$ and $P$.
+In particular $H_i$ is finitely supported
+on $\Gamma_i$.
+
+For an edge $ij$ fix the two families of witnesses. In
+Lemma~\ref{pareto} use the combined margins defining
+$\Gamma_i\cap \Gamma_j$ and tuples $(D_i(k),D_j(k))$. The lists in
+\eqref{plane} have finite support there and their differences
+are inherited under each permitted move. Hence the lists coincide.
+At any support input of $g$, connectivity now makes all lists
+identical. A nonzero entry $k$ of the common list would make
+$t_n-x_k$ illuminate the entire blocked set $W(t_n)$,
+a contradiction.
+\end{proof}
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{AHZ} D. Aiger, S. Har-Peled and G. \v{Z}u\v{z}i\'c, \emph{Hadwiger's covering
+conjecture in three dimensions}, \href{https://arxiv.org/abs/2611.32334}{arXiv:2611.32334} (2026).
+\bibitem{V} S. Artstein-Avidan, T. Falah and B. A. Slomka,
+\emph{Vertex generated polytopes}, Pure Appl. Funct. Anal. \textbf{10} (2025), no.~5, 1171--1192.
+Lemmas are numbered as in \href{https://arxiv.org/abs/2407.20604v1}{arXiv:2407.20604v1}.
+\bibitem{Bo} V. G. Boltyanski, \emph{The problem of illuminating the boundary of a convex body},
+Izv. Mold. Fil. Akad. Nauk SSSR (1960), no.~10 (76), 77--84 (in Russian).
+\bibitem{D} D. Goel, \emph{Hadwiger's (1957) Illumination Conjecture Holds for Polytopes Where No Direction Illuminates Three Vertices},
+preprint (2026), \href{https://doi.org/10.5281/zenodo.25705722}{doi:10.5281/zenodo.25705722}.
+\bibitem{P} D. Goel, \emph{A Volume Form of Hadwiger's (1957) Illumination Bound Holds for Every Finite Set in a Product of Ellipsoids},
+preprint (2026), \href{https://doi.org/10.5281/zenodo.25710556}{doi:10.5281/zenodo.25710556}.
+\bibitem{GM} I. Ts. Gohberg and A. S. Markus, \emph{A problem on covering of convex figures by similar figures},
+Izv. Mold. Fil. Akad. Nauk SSSR (1960), no.~10 (76), 87--90 (in Russian).
+\bibitem{Go} Y. Gorodzha, \emph{Fractional illumination and the optimal exponential rate in
+Hadwiger's covering conjecture}, \href{https://arxiv.org/abs/2609.23913v1}{arXiv:2609.23913v1} (2026).
+\bibitem{H} H. Hadwiger, \emph{Ungel\"oste Probleme, Nr. 20}, Elem. Math. \textbf{12} (1957), 121.
+\bibitem{Ko} S. Korsky, \emph{Illuminating convex bodies with $O(d2^d)$ directions}, Hexagon 2612.07713v1 (2026).
+\bibitem{L} F. W. Levi, \emph{\"Uberdeckung eines Eibereiches durch Parallelverschiebung seines offenen Kerns},
+Arch. Math. (Basel) \textbf{6} (1955), 369--370.
+\bibitem{S} A. Schejter, \emph{Illumination of finite boundary sets
+and convex bodies with prescribed cube corners}, \href{https://hexagonmath.org/pdf/2612.01032v1}{Hexagon 2612.01032v1} (2026).
+\end{thebibliography}
+
+\end{document}
