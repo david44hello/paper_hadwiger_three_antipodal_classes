@@ -1,0 +1,27 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "HadwigerThreeClasses.Paper.theorem_1_1",
+    "HadwigerThreeClasses.Paper.corollary_1_2",
+    "HadwigerThreeClasses.Paper.theorem_1_3",
+    "HadwigerThreeClasses.Paper.theorem_1_3_volume",
+    "HadwigerThreeClasses.Paper.theorem_1_4",
+    "HadwigerThreeClasses.Paper.theorem_1_5_measure",
+    "HadwigerThreeClasses.Paper.theorem_1_5_rigidity",
+    "HadwigerThreeClasses.Paper.theorem_1_6",
+    "HadwigerThreeClasses.Paper.theorem_1_7",
+    "HadwigerThreeClasses.Paper.corollary_1_8_comparable",
+    "HadwigerThreeClasses.Paper.corollary_1_8_cliques",
+    "HadwigerThreeClasses.Paper.theorem_1_9_balanced",
+    "HadwigerThreeClasses.Paper.theorem_1_9_fourlevel",
+    "HadwigerThreeClasses.Paper.theorem_6_1",
+    "HadwigerThreeClasses.Paper.theorem_9_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

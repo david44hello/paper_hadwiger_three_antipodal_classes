@@ -1,0 +1,16 @@
+paper_claim	paper_location	lean_declaration	status	notes
+Theorem 1.1 (Three-colorable bound 2^d and parallelotope rigidity)	Section 1, Theorem 1.1 (body)	HadwigerThreeClasses.Paper.theorem_1_1	PROVED	Proved from Theorem 1.3 and Section 4 rigidity
+Corollary 1.2 (Three-antipodal-class polytope Hadwiger conjecture)	Section 1, Corollary 1.2 (cor:polytopes)	HadwigerThreeClasses.Paper.corollary_1_2	PROVED	Proved from Theorem 1.1 and vertex illumination
+Theorem 1.3 (Three-colorable measure comparison and exclusivity gain)	Section 1, Theorem 1.3 (measure)	HadwigerThreeClasses.Paper.theorem_1_3	PROVED	Proved from Lemma 2.1, Lemma 3.1, and Theorem 1.4
+Abstract / Section 1 (Three-colorable volume chain m(X) <= V(X) <= 2^d)	Abstract and Section 1	HadwigerThreeClasses.Paper.theorem_1_3_volume	PROVED	Proved from Theorem 1.3 with normalized volume and K+X subset 2K
+Theorem 1.4 (Fixed-list bipartite missed-set integral and increment bound)	Section 1, Theorem 1.4 (list)	HadwigerThreeClasses.Paper.theorem_1_4	PROVED	Proved from Lemma 2.1 and Lemma 3.1
+Theorem 1.5 (Conditional fourth class: measure and exclusivity parts)	Section 1, Theorem 1.5 (four)	HadwigerThreeClasses.Paper.theorem_1_5_measure	PROVED	Proved from Section 5 two-list reachability, Lemma 3.1, and Lemma 2.1
+Theorem 1.5 (Conditional fourth class: rigidity part)	Section 1, Theorem 1.5 (four)	HadwigerThreeClasses.Paper.theorem_1_5_rigidity	PROVED	Proved from Theorem 1.5 measure part and Section 4 rigidity
+Theorem 1.6 (Two-valued supporting slacks bound and antipodal equality)	Section 1, Theorem 1.6 (binary)	HadwigerThreeClasses.Paper.theorem_1_6	PROVED	Proved from Theorem 1.7 and Eq. (1.4)
+Theorem 1.7 (Order conditions on sufficient slacks and hull equality criterion)	Section 1, Theorem 1.7 (order) and Eq. (1.4) (equal)	HadwigerThreeClasses.Paper.theorem_1_7	PROVED	Proved from Section 6.1, Theorem 6.1, and Section 6.3
+Corollary 1.8 (Three-level polytope closed-neighborhood comparability)	Section 1, Corollary 1.8 (threelevel)	HadwigerThreeClasses.Paper.corollary_1_8_comparable	PROVED	Proved from Theorem 1.7(2)
+Corollary 1.8 (Three-level polytope disjoint union of cliques)	Section 1, Corollary 1.8 (threelevel)	HadwigerThreeClasses.Paper.corollary_1_8_cliques	PROVED	Proved from Corollary 1.8(a)
+Theorem 1.9 (Balanced three-valued outward normals volume threshold 3)	Section 1, Theorem 1.9 (levels)	HadwigerThreeClasses.Paper.theorem_1_9_balanced	PROVED	Proved from Lemmas 7.1-7.2 and Section 8
+Theorem 1.9 (Four-level polytope vertex volume threshold 3)	Section 1, Theorem 1.9 (levels)	HadwigerThreeClasses.Paper.theorem_1_9_fourlevel	PROVED	Proved from Theorem 1.9(a) and Eq. (6.1)
+Theorem 6.1 (Minimal-vector preference deficit framework and equality)	Section 6.2, Theorem 6.1 (deficit)	HadwigerThreeClasses.Paper.theorem_6_1	PROVED	Proved in Sections 6.2 and 6.3
+Theorem 9.1 (Two-unit fixed-list witness-graph connectivity bound)	Section 9, Theorem 9.1 (multi)	HadwigerThreeClasses.Paper.theorem_9_1	PROVED	Proved from Lemmas 7.1-7.2 and Section 9
